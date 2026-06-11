@@ -21,10 +21,10 @@ namespace GymManagement.DAL.Repositories.Classes
             _set = dbContext.Set<TEntity>();
 
         }
-        public async Task<int> AddAsync(TEntity entity)
+        public void Add(TEntity entity)
         {
             _set.Add(entity);
-            return await _dbContext.SaveChangesAsync();
+           
         }
 
         public Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct)
@@ -32,10 +32,9 @@ namespace GymManagement.DAL.Repositories.Classes
             return _set.AsNoTracking().AnyAsync(predicate, ct );
         }
 
-        public async Task<int> DeleteAsync(TEntity entity, CancellationToken ct)
+        public void Delete(TEntity entity)
         {
             _set.Remove(entity);
-            return await _dbContext.SaveChangesAsync();
         }
 
         public async Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, bool tracking = false, CancellationToken ct = default)
@@ -53,10 +52,10 @@ namespace GymManagement.DAL.Repositories.Classes
         public async Task<TEntity?> GetByIdAsync(int id, CancellationToken ct = default) => await _set.FindAsync(id, ct);
 
 
-        public async Task<int> UpdateAsync(TEntity entity, CancellationToken ct = default)
+        public void Update(TEntity entity)
         {
            _set.Update(entity);
-            return await _dbContext.SaveChangesAsync(ct);
+          
         }
     }
 }
