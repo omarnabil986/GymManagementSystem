@@ -12,5 +12,7 @@ namespace GymManagement.DAL.Repositories.Interfaces
         IGenericRepository<TEntity> GetRepository<TEntity>() where TEntity : BaseEntity, new();
         
         Task<int> SaveChangesAsync(CancellationToken ct = default);
+
+        ISessionRepository SessionRepository { get; }
     }
 }
