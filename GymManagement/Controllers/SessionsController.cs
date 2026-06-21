@@ -1,6 +1,7 @@
 ﻿using GymManagement.BLL.Services.Interfaces;
 using GymManagement.BLL.ViewModels.SessionViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Threading.Tasks;
 
@@ -46,6 +47,20 @@ namespace GymManagement.PL.Controllers
             return View(model);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Details(int id, CancellationToken ct)
+        {
+           var result = await _sessionService.GetSessionByIdAsync(id, ct);
+            if (result.success)
+                return View(result.value);
+            else
+            {
+                TempData["ErrorMessage"] = result.error;
+                return RedirectToAction(nameof(Index));
+            }
+          
+        }
+
         private async Task PopulateDropDownListAsync()
         {
 
@@ -53,5 +68,70 @@ namespace GymManagement.PL.Controllers
             ViewBag.Categories = new SelectList(await _sessionService.GetCategoriesForDropdownAsync(), "Id", "CategoryName");
 
         }
+
+        #region Edit
+        [HttpGet]
+        public async Task<IActionResult> Edit(int  id, CancellationToken ct)
+        {
+            var result = await _sessionService.GetSessionToUpdateAsync(id, ct);
+            if (result.success)
+            {
+                ViewBag.Trainers = new SelectList(await _sessionService.GetTrainersForDropdownAsync(), "Id", "Name");
+                return View(result.value);
+            }
+            else
+            {
+                TempData["ErrorMessage"] = result.error;
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(int id,UpdateSessionViewModel model, CancellationToken ct)
+        {
+            if(!ModelState.IsValid){
+                ViewBag.Trainers = new SelectList(await _sessionService.GetTrainersForDropdownAsync(), "Id", "Name");
+                return View(model); 
+            }
+
+            var result = await _sessionService.UpdateSessionAsync(id, model, ct);
+            if (result.success) {
+                TempData["SuccessMessage"] = "Session Updated";
+                return RedirectToAction(nameof(Index));
+            }
+            else
+            {
+                TempData["ErrorMessage"] = result.error;
+                ViewBag.Trainers = new SelectList(await _sessionService.GetTrainersForDropdownAsync(), "Id", "Name");
+                return View(model);
+            }
+
+        }
+        #endregion
+
+        #region Delete
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id, CancellationToken ct)
+        {
+            var result = await _sessionService.GetSessionByIdAsync(id);
+            if(result.success)
+            {
+                return View(result.value);
+            }
+            else
+            {
+                TempData["ErrorMessage"] = result.error;
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
+        {
+            var result = await _sessionService.RemoveSessionAsync(id, ct);
+            TempData[result.success ? "SuccessMessage" : "ErrorMessage"] = result.success ? "Session Deleted" : result.error;
+            return RedirectToAction(nameof(Index));
+        }
+        #endregion
     }
 }
