@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using GymManagement.BLL.Services.Attachment;
 using GymManagement.BLL.Services.Interfaces;
 using GymManagement.BLL.ViewModels.MemberViewModels;
 using GymManagement.DAL.Data.Models;
@@ -15,11 +16,13 @@ namespace GymManagement.BLL.Services.Classes
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly IAttachmentService _attachmentService;
 
-        public MemberService(IUnitOfWork unitOfWork, IMapper mapper)
+        public MemberService(IUnitOfWork unitOfWork, IMapper mapper, IAttachmentService attachmentService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _attachmentService = attachmentService;
         }
 
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct)
@@ -32,12 +35,24 @@ namespace GymManagement.BLL.Services.Classes
             // Email or phone exist return false
             if (emailExist || phoneExist) return false;
 
+            // Upload photo
+            var storedPhotoName = await _attachmentService.UploadAsync(model.PhotoFile.OpenReadStream(), model.PhotoFile.FileName, "MembersPhoto");
+            if (string.IsNullOrWhiteSpace(storedPhotoName)) return false;
+
             // Else return true add member
-           var member = _mapper.Map<Member>(model);
+            var member = _mapper.Map<Member>(model);
+            member.Photo = storedPhotoName;
 
             _unitOfWork.GetRepository<Member>().Add(member);
             var result = await _unitOfWork.SaveChangesAsync(ct);
-            return result > 0;
+            if (result > 0)
+                return true;
+            else
+            {
+                // Delete Uploaded Photo
+                _attachmentService.Delete(storedPhotoName, "MembersPhot");
+                return false;
+            }
         }
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
@@ -47,7 +62,7 @@ namespace GymManagement.BLL.Services.Classes
             if (!members.Any()) return [];
 
             var membersViewModel = _mapper.Map<IEnumerable<Member>, IEnumerable<MemberViewModel>>(members);
-       
+
 
             return membersViewModel;
 
@@ -59,7 +74,7 @@ namespace GymManagement.BLL.Services.Classes
             if (member == null) return null;
 
             var model = _mapper.Map<Member, MemberViewModel>(member);
-         
+
             var activeMembership = await _unitOfWork.GetRepository<Membership>().FirstOrDefaultAsync(x => x.MemberId == MemberId && x.EndDate > DateTime.Now);
             if (activeMembership is not null)
             {
@@ -85,7 +100,7 @@ namespace GymManagement.BLL.Services.Classes
             var member = await _unitOfWork.GetRepository<Member>().GetByIdAsync(memberId, ct);
             if (member == null) return null;
             else
-                return _mapper.Map<Member,MemberToUpdateViewModel>(member);
+                return _mapper.Map<Member, MemberToUpdateViewModel>(member);
         }
 
         public async Task<bool> RemoveMemberAsync(int memberId, CancellationToken ct)
@@ -113,7 +128,7 @@ namespace GymManagement.BLL.Services.Classes
             _mapper.Map(model, member);
             member.UpdatedAt = DateTime.Now;
 
-           _unitOfWork.GetRepository<Member>().Update(member);
+            _unitOfWork.GetRepository<Member>().Update(member);
             var result = await _unitOfWork.SaveChangesAsync(ct);
             return result > 0;
         }

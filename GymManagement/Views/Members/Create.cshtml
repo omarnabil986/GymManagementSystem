@@ -10,7 +10,7 @@
         <header class="mb-4">
             <h3 class="text-primary-color">Add Member</h3>
         </header>
-        <form asp-controller="Members" asp-action="CreateMember" method="post">
+        <form asp-controller="Members" asp-action="CreateMember" method="post" enctype="multipart/form-data">
 
             <!-- Step navigation -->
             <ul class="nav nav-tabs mb-4" id="addMemberTabs" role="tablist">
@@ -37,6 +37,21 @@
                         <hr class="mt-2">
                     </div>
                     <div class="row g-3">
+
+                        <div class="form-group">
+                            <!-- Photo Preview -->
+                            <div class="mt-2">
+                                <img id="photoPreview" src="#" alt="Photo Preview" style="max-width: 200px; display: none;"
+                                class="img-thumbnail" />
+                                <label asp-for="PhotoFile" class="control-label">Profile Photo <span class="text-danger">*</span></label>
+                                <input asp-for="PhotoFile" typee="file" class="form-control" accept="image/*" id="photoInput" required/>
+                                <span asp-validation-for="PhotoFile" class="text-danger"></span>
+                                <small class="form-text text-muted">Max Size: 5 MB. Allowed Types:JPG, PNG, GIF (Required)</small>
+
+                            </div>
+                        </div>
+
+
                         <div class="col-12 col-md-6">
                             <label asp-for="Name" class="form-label"></label>
                             <input asp-for="Name" class="form-control" />
@@ -159,21 +174,21 @@
 @section ValidationScripts
 {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Preview photo before upload
+        document.getElementById('photoInput').addEventListener('change', function (e) {
+            var file = e.target.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var preview = document.getElementById('photoPreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
 }
 
 
-@* <script>
-    // Preview photo before upload
-    document.getElementById('photoInput').addEventListener('change', function (e) {
-        var file = e.target.files[0];
-        if (file) {
-            var reader = new FileReader();
-            reader.onload = function (e) {
-                var preview = document.getElementById('photoPreview');
-                preview.src = e.target.result;
-                preview.style.display = 'block';
-            }
-            reader.readAsDataURL(file);
-        }
-    });
-</script> *@
