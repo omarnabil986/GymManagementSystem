@@ -670,7 +670,7 @@ namespace GymManagement.DAL.Data.Migrations
                     b.HasOne("GymManagement.DAL.Data.Models.Plan", "Plan")
                         .WithMany("PlanMembers")
                         .HasForeignKey("PlanId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Member");

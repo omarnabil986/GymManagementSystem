@@ -9,7 +9,7 @@ namespace GymManagement.BLL.Common
     public enum ResultKind
     {
         Ok,
-        NotFount,
+        NotFound,
         Conflict,
         ValidationFailed,
         Forbidden

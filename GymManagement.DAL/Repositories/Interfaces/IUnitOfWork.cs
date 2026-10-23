@@ -14,5 +14,6 @@ namespace GymManagement.DAL.Repositories.Interfaces
         Task<int> SaveChangesAsync(CancellationToken ct = default);
 
         ISessionRepository SessionRepository { get; }
+        IMembershipRepository MembershipRepository { get; }
     }
 }

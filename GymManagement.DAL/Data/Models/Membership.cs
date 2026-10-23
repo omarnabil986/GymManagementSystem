@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -17,7 +18,11 @@ namespace GymManagement.DAL.Data.Models
         // StartDate = CreatedAt of BaseEntity
         public DateTime EndDate { get; set; }
 
+        [NotMapped]
         public string Status => EndDate > DateTime.Now ? "Active" : "Expired";
+
+        [NotMapped]
+
         public bool IsActive  => EndDate > DateTime.Now;
     }
 }
