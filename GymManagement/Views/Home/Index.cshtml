@@ -67,11 +67,13 @@
                         </div>
 
                         <div class="buttons my-4">
-                            <button class="get-started bg-primary-color text-white btn rounded-5 fw-medium px-3 py-2 me-5 border-2 border-primary-color">
+                        <button onclick="location.href='@Url.Action("Index", "Booking")'"
+                        class="get-started bg-primary-color text-white btn rounded-5 fw-medium px-3 py-2 me-5 border-2 border-primary-color">
                                 Get Started
                             </button>
 
-                            <button class="explore-more border-primary-color btn rounded-5 fw-medium px-3 py-2 border-2 text-primary-color fw-medium">
+                            <button onclick="document.getElementById('about').scrollIntoView({ behavior: 'smooth' })"
+                                class="explore-more border-primary-color btn rounded-5 fw-medium px-3 py-2 border-2 text-primary-color fw-medium">
                                 Explore More
                             </button>
                         </div>
@@ -98,7 +100,7 @@
             <!-- ^ all other section -->
             <main>
                 <!-- ^ about section -->
-                <section class="about my-5 text-black-alternative">
+            <section id="about" class="about my-5 text-black-alternative">
                     <div class="container">
                         <div class="row g-5 justify-content-center">
                             <div class="col-12 col-lg-6 w-50 w-md-100">
@@ -190,7 +192,8 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <button class="btn bg-primary-color rounded-pill text-white fw-medium px-4 py-2 mt-3">
+                                    <button onclick="location.href='@Url.Action("Index", "Booking")'"
+                                        class="btn bg-primary-color rounded-pill text-white fw-medium px-4 py-2 mt-3">
                                         Get Started
                                     </button>
                                 </div>

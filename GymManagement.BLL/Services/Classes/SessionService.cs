@@ -50,7 +50,7 @@ namespace GymManagement.BLL.Services.Classes
         public async Task<IEnumerable<SessionViewModel>?> GetAllSessionsAsync(CancellationToken ct = default)
         {
             var sessionRepo = _unitOfWork.SessionRepository;
-            var sessions = await sessionRepo.GetAllSessionsWithTrainerAndCategoryAsync(ct);
+            var sessions = await sessionRepo.GetAllSessionsWithTrainerAndCategoryAsync(ct: ct);
             if (sessions == null || !sessions.Any()) return null;
 
             var mappedSessions = sessions.Select(s => new SessionViewModel()
@@ -62,7 +62,7 @@ namespace GymManagement.BLL.Services.Classes
                 Description = s.Description,
                 StartDate = s.StartDate,
                 EndDate = s.EndDate,
-            });
+            }).ToList();
 
             foreach (var session in mappedSessions)
             {
